@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Mode – Smart Train Connection Alerts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#home">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4 4 0 0 1 .5 8"/><path d="M5 21h14"/></svg>
+    FOG MODE
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  <nav id="navLinks">
+    <a href="#home" data-view="home">Home</a>
+    <a href="#journey" data-view="journey">Check Journey</a>
+    <a href="#how" data-view="how">How It Works</a>
+    <a href="#about" data-view="about">About</a>
+    <a href="#contact" data-view="contact">Contact</a>
+    <a href="#journey" class="btn btn-primary btn-sm">Get Started</a>
+  </nav>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Never Miss Your Connecting Train Again.</h1>
+      <p>Smart railway connection monitoring that predicts delays, identifies missed-connection risks and alerts you before it's too late.</p>
+      <div class="row">
+        <a href="#journey" class="btn btn-primary">Check Your Journey</a>
+        <a href="#how" class="btn btn-ghost">How It Works</a>
+      </div>
+    </div>
+    <div class="hero-art">
+    <img src="image/train.png"
+         alt="Indian Railways train at a station"
+         class="hero-image">
+     </div>
+  </div>
+  <div class="container">
+    <div class="grid3">
+      <article class="card"><div class="ico">⏱</div><h3>Real-Time Delay Monitoring</h3><p>Track train delays using available train-status information.</p></article>
+      <article class="card"><div class="ico">🔮</div><h3>Smart Connection Prediction</h3><p>Calculate whether passengers can catch their next connecting train.</p></article>
+      <article class="card"><div class="ico">🔔</div><h3>Instant Alerts</h3><p>Notify passengers when their connection is at risk.</p></article>
+    </div>
+    <div class="card explain">
+      <h2>How Fog Mode works</h2>
+      <p>You enter your two trains and the time you need to change platforms. Fog Mode adds the delay to the scheduled arrival, compares it with the connecting train's departure, and tells you how much safety buffer is left.</p>
+      <a href="#how" class="btn btn-ghost">See the full flow</a>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="view" id="view-journey">
+  <div class="container">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="plan">Plan Journey</button>
+      <button class="tab" data-tab="notifications">Notification Centre <span class="badge" id="notifCount">0</span></button>
+      <button class="tab" data-tab="history">Journey History</button>
+      <button class="tab" data-tab="alternative">Alternative Trains</button>
+    </div>
+<!-- ALTERNATIVE TRAINS -->
+<div id="alternativeTrains" class="card" hidden>
+
+    <h2>🚆 Find Alternative Trains</h2>
+
+    <p>
+        If you may miss your connecting train,
+        check alternative connection options.
+    </p>
+
+    <button type="button" id="findAlternativeBtn">
+        Find Alternative Trains
+    </button>
+
+    <div id="alternativeTrainResults">
+        <p>Enter your journey details in Plan Journey first.</p>
+    </div>
+
+</div>
+
+    <div class="tabpane active" id="tab-plan">
+      <h2>Plan Your Train Connection</h2>
+      <p class="muted">Delays are entered by you. Fog Mode does not use live railway data in this prototype.</p>
+      <form id="journeyForm" class="card form-grid" novalidate>
+        <div class="field"><label for="startStation">Starting Station</label><input id="startStation" list="stations" placeholder="e.g. Secunderabad Junction"><small class="err"></small></div>
+        <div class="field"><label for="connStation">Connecting Station</label><input id="connStation" list="stations" placeholder="e.g. Vijayawada Junction"><small class="err"></small></div>
+        <div class="field"><label for="destStation">Final Destination</label><input id="destStation" list="stations" placeholder="e.g. Chennai Central"><small class="err"></small></div>
+        <div class="field"><label for="train1">First Train Number</label><input id="train1" inputmode="numeric" maxlength="5" placeholder="5-digit number"><small class="err"></small></div>
+        <div class="field"><label for="arrTime">First Train Scheduled Arrival</label><input id="arrTime" type="time"><small class="err"></small></div>
+        <div class="field"><label for="delay">Expected Delay of First Train (minutes)</label><input id="delay" type="number" min="0" max="1440" placeholder="0"><small class="err"></small></div>
+        <div class="field"><label for="train2">Connecting Train Number</label><input id="train2" inputmode="numeric" maxlength="5" placeholder="5-digit number"><small class="err"></small></div>
+        <div class="field"><label for="depTime">Connecting Train Departure</label><input id="depTime" type="time"><small class="err"></small></div>
+        <div class="field"><label for="minTransfer">Minimum Transfer Time (minutes)</label><input id="minTransfer" type="number" min="0" max="240" placeholder="10"><small class="err"></small></div>
+        <datalist id="stations"><option value="Vijayawada Junction"><option value="Secunderabad Junction"><option value="Nagpur Junction"><option value="Itarsi Junction"><option value="Chennai Central"><option value="Howrah Junction"></datalist>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Check Connection Risk</button>
+          <button type="button" class="btn btn-ghost" id="sampleBtn">Fill sample journey</button>
+          <button type="button" class="btn btn-ghost" id="locationBtn" disabled>Check Location</button>
+
+        </div>
+        <div id="formMsg" class="form-msg" role="alert"></div>
+      </form>
+      <div id="result"></div>
+      <!-- JOURNEY LOCATION MAP -->
+<section id="journeyMapSection" class="map-section" hidden>
+
+    <h2>Your Journey Location Map</h2>
+
+    <p class="muted">
+        View your starting station and current location.
+        Zoom in to explore nearby places and roads.
+    </p>
+
+    <div class="map-legend">
+    <span>🟢 Starting Station</span>
+    <span>🟣 Connecting Station</span>
+    <span>🔴 Final Destination</span>
+    <span>🔵 Current GPS Location</span>
+    <span>🟠 Passenger Access Route</span>
+    </div>
+
+    <div id="journeyMap"></div>
+
+    <p id="locationStatus" class="muted" aria-live="polite">
+        Location map is ready.
+    </p>
+
+</section>
+    </div>
+
+    <div class="tabpane" id="tab-notifications">
+      <div class="head-row"><h2>Notification Centre</h2><button class="btn btn-ghost btn-sm" id="clearNotifs">Clear history</button></div>
+      <p class="muted">Alerts appear here when you check a journey. Entries marked “Demo” are sample data.</p>
+      <div id="notifList"></div>
+    </div>
+
+    <div class="tabpane" id="tab-history">
+      <div class="head-row"><h2>Journey History</h2><button class="btn btn-ghost btn-sm" id="clearHistory">Reset to demo data</button></div>
+      <p class="muted">Saved in this browser only. Entries marked “Demo” are sample data.</p>
+      <div class="table-wrap"><table id="historyTable"><thead><tr><th>Route</th><th>Trains</th><th>Delay</th><th>Risk</th><th>Checked</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="view" id="view-how">
+  <div class="container">
+    <h2>How It Works</h2>
+    <ol class="flow">
+      <li><b>Passenger enters journey details</b><span>Stations, train numbers, times and transfer time.</span></li>
+      <li><b>System obtains train-status information</b><span>Prototype: delay is entered manually. Later: a train-status source.</span></li>
+      <li><b>Backend calculates expected arrival</b><span>Scheduled arrival + delay.</span></li>
+      <li><b>System calculates available transfer time</b><span>Connecting departure − expected arrival.</span></li>
+      <li><b>Connection risk is identified</b><span>Buffer below 0 is high, 0–14 is medium, 15 or more is low.</span></li>
+      <li><b>Passenger receives an alert</b><span>Shown in the notification centre; SNS delivery planned.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SMART TRAIN TRANSFER TIPS -->
+<section class="transfer-tips">
+    <div class="container">
+        <h2>Smart Tips for Changing Trains</h2>
+        <p class="tips-subtitle">
+            Simple steps to make your train connections
+            easier, safer and stress-free.
+        </p>
+
+        <div class="grid3">
+            <article class="card">
+                <div class="ico">🚉</div>
+                <h3>Check Your Platform</h3>
+                <p>Verify your next train's platform number.</p>
+            </article>
+
+            <article class="card">
+                <div class="ico">🚶</div>
+                <h3>Find Your Route</h3>
+                <p>Follow station signs and use foot overbridges.</p>
+            </article>
+
+            <article class="card">
+                <div class="ico">🧳</div>
+                <h3>Keep Luggage Ready</h3>
+                <p>Organise your bags before reaching the station.</p>
+            </article>
+
+            <article class="card">
+                <div class="ico">⏱️</div>
+                <h3>Track Your Time</h3>
+                <p>Check your available transfer time.</p>
+            </article>
+
+            <article class="card">
+                <div class="ico">🙋</div>
+                <h3>Ask for Help</h3>
+                <p>Contact railway staff if you need directions.</p>
+            </article>
+
+            <article class="card">
+                <div class="ico">🛡️</div>
+                <h3>Travel Safely</h3>
+                <p>Use designated walkways. Never cross railway tracks.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="view-about">
+  <div class="container narrow">
+    <h2>About Fog Mode</h2>
+    <p>Fog Mode is a cloud-based smart railway connection alert system. Its goal is to improve passenger awareness and help people make better travel decisions when unexpected delays occur.</p>
+    <p>It complements existing railway information services rather than replacing them. This prototype was built for an AWS student hackathon and uses demonstration data only.</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="view-contact">
+  <div class="container narrow">
+    <h2>Contact</h2>
+    <p class="muted">This form is a demo and does not send messages anywhere yet.</p>
+    <form id="contactForm" class="card" novalidate>
+      <div class="field"><label for="cName">Name</label><input id="cName"><small class="err"></small></div>
+      <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email"><small class="err"></small></div>
+      <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" rows="4"></textarea><small class="err"></small></div>
+      <button class="btn btn-primary" type="submit">Send message</button>
+      <div id="contactMsg" class="form-msg" role="status"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer">Fog Mode · Student prototype. Sample data is for demonstration and is not live railway data.</footer>
+<script src="js/app.js"></script>
+</body>
+</html>
